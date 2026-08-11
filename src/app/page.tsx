@@ -1,69 +1,79 @@
-import Image from "next/image";
+import Link from "next/link";
+
+const PRODUCTS = [
+  {
+    title: "1. Small emergency loans",
+    desc: "Sized to what a ~$1/day household can realistically repay — a low flat fee instead of a daily-compounding informal rate.",
+    href: "/loans",
+  },
+  {
+    title: "2. Shock micro-insurance",
+    desc: "Cheap cover for a sick animal or a run of lost work hours, quoted and claimed in minutes.",
+    href: "/insurance",
+  },
+  {
+    title: "3. Fee → savings loans",
+    desc: "A higher-fee loan where the fee itself lands in a savings balance under your name, so the cost becomes an asset, not pure loss.",
+    href: "/savings",
+  },
+  {
+    title: "4. Harvest → monthly stipend",
+    desc: "Turn one lump-sum payment into a steady monthly stipend so a good harvest doesn't get spent away before the next one.",
+    href: "/stipend",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="mx-auto max-w-4xl px-4 py-16 flex flex-col gap-14">
+      <section className="text-center flex flex-col items-center gap-5">
+        <span className="text-xs font-semibold uppercase tracking-widest text-teal-700">
+          Hult Cohort Developer Program · Phase 2 pilot
+        </span>
+        <h1 className="text-4xl sm:text-5xl font-bold text-neutral-900">
+          Bridging the gap a small shock opens up.
+        </h1>
+        <p className="max-w-2xl text-neutral-600 text-lg">
+          A sick cow, a slow work week — a small shock forces a high-interest informal loan, and
+          that loan spirals into a debt trap. Setu (a placeholder name, Hindi for &ldquo;bridge&rdquo;)
+          is a prototype exploring four simulated products that soften that shock instead.
+        </p>
+        <div className="flex gap-3">
+          <Link
+            href="/login"
+            className="rounded-md bg-teal-700 text-white px-5 py-2.5 font-medium hover:bg-teal-800"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
+            Try the pilot
+          </Link>
           <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#products"
+            className="rounded-md border border-neutral-300 px-5 py-2.5 font-medium hover:bg-neutral-100"
           >
-            Documentation
+            See the four flows
           </a>
         </div>
-      </main>
+      </section>
+
+      <section className="rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
+        <strong>What this is not:</strong> Setu is not a licensed lender, NBFC, or insurer. Real
+        consumer lending in India requires RBI/NBFC registration or a licensed-partner
+        arrangement under RBI&rsquo;s Sep 2022 digital lending rules. This prototype does not move
+        real money — every number here is a simulated calculation stored in a database so the
+        product concepts can be tested and demoed.
+      </section>
+
+      <section id="products" className="grid sm:grid-cols-2 gap-5">
+        {PRODUCTS.map((p) => (
+          <Link
+            key={p.href}
+            href={p.href}
+            className="rounded-lg border border-neutral-200 bg-white p-5 hover:border-teal-400 hover:shadow-sm transition"
+          >
+            <h2 className="font-semibold text-neutral-900">{p.title}</h2>
+            <p className="mt-2 text-sm text-neutral-600">{p.desc}</p>
+          </Link>
+        ))}
+      </section>
     </div>
   );
 }

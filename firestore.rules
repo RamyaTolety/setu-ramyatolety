@@ -1,0 +1,41 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Every product line's data lives under a per-user document tree.
+    // Only the signed-in owner of that uid can read or write it — no
+    // sharing/collaboration model needed for this prototype.
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /loans/{loanId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /insurancePolicies/{policyId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /savingsEntries/{entryId} {
+        allow read, write: if isOwner(uid);
+      }
+      match /stipendPlans/{planId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Self-hosted pageview analytics (see src/lib/analytics.ts). Anyone,
+    // including signed-out visitors, can log a pageview. Only the app
+    // owner's account can read the raw log (mirrors the OWNER_EMAIL gate
+    // in src/lib/auth-context.tsx on the /admin/analytics page itself).
+    match /analytics_pageviews/{eventId} {
+      allow create: if true;
+      allow read: if request.auth != null
+        && request.auth.token.email == "ramyat500@gmail.com";
+      allow update, delete: if false;
+    }
+  }
+}

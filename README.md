@@ -1,36 +1,116 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Setu (working name, placeholder)
 
-## Getting Started
+*Setu* is Hindi for "bridge." The name is not finalized — pick whatever you like.
 
-First, run the development server:
+A pilot prototype for the Hult Cohort Developer Program, Phase 2 "Venture." It targets the
+scarcity trap that rural/informal-economy households in India fall into: a small shock (a sick
+cow, a slow work week) forces a high-interest informal loan, and that loan spirals into a debt
+trap. This app demos four simulated product lines aimed at softening that shock instead.
+
+**This is a one-week exploratory prototype, not a finished product.** It is intentionally
+lean — a calculator/flow for each product line, backed by real auth and a real database, with
+no payment rails.
+
+## Critical constraints (read this)
+
+- **Not a licensed lender or insurer.** Real consumer lending in India requires RBI/NBFC
+  registration or an LSP partnership with a licensed NBFC (RBI's Sep 2022 digital lending
+  guidelines). This app does not claim to be licensed anywhere in its UI or copy.
+- **No real money moves.** Every loan, premium, payout, and savings balance is a mock number
+  computed in `src/lib/calculations.ts` and persisted to Firestore. There is no payment
+  processor integration of any kind.
+- **No fabricated user data.** Analytics counts, testimonials, and reviews are not seeded
+  anywhere in this codebase. The self-hosted analytics collection (`analytics_pageviews`)
+  starts empty and only grows from real visits.
+
+## The four product lines
+
+1. **Small emergency loans** (`/loans`) — sized to a stated daily income (roughly 10×, capped
+   at $10), with a low flat one-time fee (3%) instead of daily-compounding informal rates.
+   Produces a real repayment schedule you can simulate paying off.
+2. **Shock micro-insurance** (`/insurance`) — quotes for two shock types (sick/lost livestock,
+   lost work hours), with a "file a claim" flow that computes and logs a simulated payout.
+3. **Fee → savings loans** (`/savings`) — a higher-fee loan (8%) where the entire fee is
+   deposited into a savings ledger under the borrower's name at the moment the loan issues, so
+   the "cost" becomes an asset rather than pure loss. `/savings` shows the running balance.
+4. **Harvest lump-sum → monthly stipend** (`/stipend`) — converts a one-time payout into an
+   even monthly schedule (plus a small illustrative holding bonus), with a month-by-month
+   "simulate disbursement" control.
+
+All four write to Firestore under `users/{uid}/...` and are visible on `/dashboard`.
+
+## Architecture
+
+- **Framework:** Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 — same stack as this
+  workspace's sibling apps (`pm-ramyatolety`, `atelier-ramyatolety`).
+- **Auth:** Firebase Authentication, email/password, client-side (`firebase/auth`), following
+  `pm-ramyatolety`'s pattern. A "Try it as a guest" button signs into a shared demo account so
+  reviewers don't need to create one. There is no Ludwitt OAuth integration in this app —
+  that was deliberately descoped in favor of self-hosted analytics (see below).
+- **Data:** Firestore, client SDK, read/written directly from the browser under
+  `users/{uid}/loans`, `.../insurancePolicies`, `.../savingsEntries`, `.../stipendPlans`.
+  `firestore.rules` scopes every read/write to `request.auth.uid == uid`.
+- **Business logic:** `src/lib/calculations.ts` is a pure, dependency-free module with the mock
+  loan/insurance/savings/stipend math, independent of Firestore or React — easy to read or
+  extend without touching UI code.
+- **Metrics / external-user counting:** instead of the Ludwitt platform launcher, this app uses
+  a small **self-hosted, first-party analytics logger** (`src/lib/analytics.ts` +
+  `src/components/AnalyticsBeacon.tsx`): every page load writes a `{ path, referrer, visitorId,
+  utm_source, utm_medium, utm_campaign, utm_content, utm_term, createdAt }` document straight to
+  this app's own Firestore project — no third-party script, no external account to create. A
+  `/admin/analytics` page (gated to the app owner's email) aggregates real pageviews, unique
+  device ids, and UTM breakdowns. This satisfies the cohort's "self-hosted analytics with UTM
+  tracking" accepted metrics path as an alternative to the Ludwitt platform. Promote links with
+  `?utm_source=...&utm_campaign=...` to get attribution.
+- **Hosting:** Vercel.
+
+## Local setup
 
 ```bash
+npm install
+cp .env.local.example .env.local   # fill in Firebase web config
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Firebase project
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a project at [console.firebase.google.com](https://console.firebase.google.com).
+2. Enable **Authentication → Email/Password**.
+3. Enable **Firestore Database** (production mode).
+4. Deploy `firestore.rules` (`firebase deploy --only firestore:rules`, after `firebase login`
+   and `firebase use --add`).
+5. Copy the web app config into `.env.local` (see `.env.local.example` for the six keys).
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+vercel link
+vercel env add NEXT_PUBLIC_FIREBASE_API_KEY production
+# ...repeat for the other five NEXT_PUBLIC_FIREBASE_* keys
+vercel --prod
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Known limitations
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **No Ludwitt integration.** Per an explicit scope decision partway through this build, this
+  app does not use Ludwitt OAuth or the Ludwitt events/metrics API. External-user counting
+  instead relies on the self-hosted analytics logger described above; that has not been
+  cross-checked against the cohort's official pass-gate process, so confirm with course staff
+  that self-hosted-analytics-with-UTM is an accepted substitute before relying on it.
+- **Analytics reads require a signed-in owner account**, but there is no Firebase Admin SDK /
+  service account wired into this project, so the `/admin/analytics` page reads directly from
+  the client SDK, gated only by `firestore.rules`' `request.auth.token.email` check. That's
+  adequate for a one-week pilot but is weaker than a server-side-only admin view.
+- **No shared/collaborative data model.** Every user's loans, policies, savings, and stipend
+  plans are private to their own `uid` — there's no household or agent-assisted-signup flow,
+  which a real rural fintech product would likely need.
+- **Self-reported daily income, unverified.** There is no KYC, income verification, or fraud
+  control of any kind — this is explicitly out of scope for a demo.
+- **Guest account is shared**, not a private sandbox — multiple demo visitors using "Try it as a
+  guest" see and can modify the same data.
+- **No automated tests.** Given the one-week scope, verification was manual (`npm run build` +
+  click-through), not unit/integration tests.
+- **Mock interest/premium/payout math is illustrative**, not actuarially or regulatorily
+  derived. It exists to demonstrate the product shape, not to price a real product.

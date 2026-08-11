@@ -40,31 +40,31 @@ function NewPolicyInner() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10 flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Get an insurance quote</h1>
+      <h1 className="text-2xl font-semibold text-stone-900">Get an insurance quote</h1>
 
       <form onSubmit={submit} className="flex flex-col gap-4">
         <fieldset className="flex flex-col gap-2 text-sm">
-          <legend className="mb-1 font-medium">Shock type</legend>
-          <label className="flex items-center gap-2">
+          <legend className="mb-1 field-label">Shock type</legend>
+          <label className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-50">
             <input
               type="radio"
               checked={shockType === "livestock"}
               onChange={() => setShockType("livestock")}
             />
-            Livestock — sick or lost milking animal
+            Livestock, sick or lost milking animal
           </label>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-50">
             <input
               type="radio"
               checked={shockType === "work-hours"}
               onChange={() => setShockType("work-hours")}
             />
-            Work hours — illness, rain-out days, market closure
+            Work hours, illness, rain-out days, market closure
           </label>
         </fieldset>
 
         {shockType === "work-hours" && (
-          <label className="text-sm">
+          <label className="field-label">
             Daily income ($, sets your coverage size)
             <input
               type="number"
@@ -72,21 +72,17 @@ function NewPolicyInner() {
               step={0.1}
               value={dailyIncome}
               onChange={(e) => setDailyIncome(Number(e.target.value))}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2"
+              className="field-input"
             />
           </label>
         )}
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 text-sm">
-          <p>Coverage: <strong>${quote.coverageUsd}</strong></p>
-          <p>Premium: <strong>${quote.premiumUsd}/month</strong></p>
+        <div className="card border-indigo-200 bg-indigo-50/60 p-4 text-sm text-stone-700">
+          <p>Coverage: <strong className="text-stone-900">${quote.coverageUsd}</strong></p>
+          <p>Premium: <strong className="text-stone-900">${quote.premiumUsd}/month</strong></p>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-teal-700 text-white px-4 py-2 font-medium hover:bg-teal-800 disabled:opacity-60"
-        >
+        <button type="submit" disabled={submitting} className="btn-primary">
           {submitting ? "Purchasing…" : "Simulate purchase"}
         </button>
       </form>

@@ -49,38 +49,38 @@ function PolicyDetailInner() {
     setFiling(false);
   }
 
-  if (loading) return <p className="px-4 py-10 text-center text-neutral-500">Loading…</p>;
-  if (!policy) return <p className="px-4 py-10 text-center text-neutral-500">Policy not found.</p>;
+  if (loading) return <p className="px-4 py-10 text-center text-stone-500">Loading…</p>;
+  if (!policy) return <p className="px-4 py-10 text-center text-stone-500">Policy not found.</p>;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold capitalize">{policy.shockType.replace("-", " ")} cover</h1>
-        <p className="text-sm text-neutral-500">
+        <h1 className="text-2xl font-semibold capitalize text-stone-900">{policy.shockType.replace("-", " ")} cover</h1>
+        <p className="text-sm text-stone-500">
           Purchased {new Date(policy.purchasedAt).toLocaleDateString()}
         </p>
       </div>
 
-      <div className="rounded-lg border border-neutral-200 bg-white p-5 text-sm grid sm:grid-cols-2 gap-2">
-        <p>Coverage: <strong>${policy.coverageUsd}</strong></p>
-        <p>Premium: <strong>${policy.premiumUsd}/month</strong></p>
+      <div className="card grid sm:grid-cols-2 gap-2 p-5 text-sm text-stone-700">
+        <p>Coverage: <strong className="text-stone-900">${policy.coverageUsd}</strong></p>
+        <p>Premium: <strong className="text-stone-900">${policy.premiumUsd}/month</strong></p>
       </div>
 
       <div>
-        <h2 className="font-medium mb-2">File a claim</h2>
-        <form onSubmit={submitClaim} className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-4">
-          <label className="text-sm">
+        <h2 className="font-medium mb-2 text-stone-800">File a claim</h2>
+        <form onSubmit={submitClaim} className="card flex flex-col gap-3 p-4">
+          <label className="field-label">
             What happened?
             <input
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="e.g. goat fell sick, vet confirmed"
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2"
+              className="field-input"
             />
           </label>
           {policy.shockType === "work-hours" && (
-            <label className="text-sm">
+            <label className="field-label">
               Days of work lost
               <input
                 type="number"
@@ -88,31 +88,27 @@ function PolicyDetailInner() {
                 max={10}
                 value={daysAffected}
                 onChange={(e) => setDaysAffected(Number(e.target.value))}
-                className="mt-1 w-32 rounded-md border border-neutral-300 px-3 py-2"
+                className="field-input w-32"
               />
             </label>
           )}
-          <button
-            type="submit"
-            disabled={filing}
-            className="self-start rounded-md bg-teal-700 text-white px-4 py-2 text-sm font-medium hover:bg-teal-800 disabled:opacity-60"
-          >
-            {filing ? "Filing…" : "Simulate claim & payout"}
+          <button type="submit" disabled={filing} className="btn-primary self-start px-4 py-2 text-sm">
+            {filing ? "Filing…" : "Simulate claim and payout"}
           </button>
         </form>
       </div>
 
       <div>
-        <h2 className="font-medium mb-2">Claims</h2>
+        <h2 className="font-medium mb-2 text-stone-800">Claims</h2>
         {policy.claims.length === 0 ? (
-          <p className="text-sm text-neutral-500">No claims filed.</p>
+          <p className="text-sm text-stone-500">No claims filed.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {policy.claims.map((c) => (
-              <li key={c.id} className="rounded-md border border-neutral-200 bg-white px-4 py-2 text-sm">
+              <li key={c.id} className="card px-4 py-2.5 text-sm text-stone-700">
                 <p>{c.description}</p>
-                <p className="text-xs text-neutral-500">
-                  {new Date(c.filedAt).toLocaleDateString()} · simulated payout: ${c.payoutUsd}
+                <p className="text-xs text-stone-500">
+                  {new Date(c.filedAt).toLocaleDateString()} &middot; simulated payout: ${c.payoutUsd}
                 </p>
               </li>
             ))}

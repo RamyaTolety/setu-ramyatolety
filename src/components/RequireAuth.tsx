@@ -14,7 +14,7 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
 
   if (loading || !user) {
     return (
-      <div className="flex flex-1 items-center justify-center py-24 text-sm text-neutral-500">
+      <div className="flex flex-1 items-center justify-center py-24 text-sm text-stone-500">
         Loading…
       </div>
     );

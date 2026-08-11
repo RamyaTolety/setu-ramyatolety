@@ -8,7 +8,7 @@ const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/loans", label: "Emergency loans" },
   { href: "/insurance", label: "Insurance" },
-  { href: "/savings", label: "Fee → savings" },
+  { href: "/savings", label: "Fee to savings" },
   { href: "/stipend", label: "Stipend" },
 ];
 
@@ -17,15 +17,15 @@ export default function Navbar() {
   const router = useRouter();
 
   return (
-    <header className="border-b border-neutral-200 bg-white/80 backdrop-blur sticky top-0 z-10">
+    <header className="border-b border-stone-200 bg-white/85 backdrop-blur sticky top-0 z-10">
       <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-        <Link href={user ? "/dashboard" : "/"} className="font-semibold text-teal-800 text-lg">
-          Setu <span className="text-xs font-normal text-neutral-400">(placeholder name)</span>
+        <Link href={user ? "/dashboard" : "/"} className="font-heading font-bold text-teal-900 text-lg tracking-tight">
+          Setu <span className="text-xs font-sans font-normal text-stone-400">(placeholder name)</span>
         </Link>
         {user && (
-          <nav className="hidden md:flex gap-4 text-sm text-neutral-600">
+          <nav className="hidden md:flex gap-5 text-sm font-medium text-stone-600">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className="hover:text-teal-700">
+              <Link key={l.href} href={l.href} className="transition hover:text-teal-800">
                 {l.label}
               </Link>
             ))}
@@ -34,13 +34,13 @@ export default function Navbar() {
         <div className="flex items-center gap-3 text-sm">
           {user ? (
             <>
-              <span className="hidden sm:inline text-neutral-500">{user.email}</span>
+              <span className="hidden sm:inline text-stone-500">{user.email}</span>
               <button
                 onClick={async () => {
                   await logOut();
                   router.push("/");
                 }}
-                className="rounded-md border border-neutral-300 px-3 py-1.5 hover:bg-neutral-100"
+                className="rounded-lg border border-stone-300 px-3 py-1.5 font-medium transition hover:border-stone-400 hover:bg-stone-50"
               >
                 Log out
               </button>
@@ -48,7 +48,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="rounded-md bg-teal-700 text-white px-3 py-1.5 hover:bg-teal-800"
+              className="rounded-lg bg-teal-800 text-white px-3.5 py-1.5 font-medium shadow-sm shadow-teal-900/20 transition hover:bg-teal-900"
             >
               Sign in
             </Link>
@@ -56,9 +56,9 @@ export default function Navbar() {
         </div>
       </div>
       {user && (
-        <nav className="md:hidden flex gap-3 overflow-x-auto px-4 pb-2 text-sm text-neutral-600">
+        <nav className="md:hidden flex gap-4 overflow-x-auto px-4 pb-2 text-sm font-medium text-stone-600">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="whitespace-nowrap hover:text-teal-700">
+            <Link key={l.href} href={l.href} className="whitespace-nowrap transition hover:text-teal-800">
               {l.label}
             </Link>
           ))}

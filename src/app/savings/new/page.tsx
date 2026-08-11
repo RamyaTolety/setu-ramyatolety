@@ -57,14 +57,14 @@ function NewFeeLoanInner() {
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10 flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Take a fee → savings loan</h1>
-      <p className="text-sm text-neutral-600">
-        Same loan sizing as the standard emergency loan, but the fee rate is higher — and that
+      <h1 className="text-2xl font-semibold text-stone-900">Take a fee to savings loan</h1>
+      <p className="text-sm text-stone-600 leading-relaxed">
+        Same loan sizing as the standard emergency loan, but the fee rate is higher, and that
         entire fee becomes a savings deposit under your name the moment the loan is issued.
       </p>
 
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <label className="text-sm">
+        <label className="field-label">
           Loan amount ($, cap ${cap})
           <input
             type="number"
@@ -73,16 +73,16 @@ function NewFeeLoanInner() {
             step={0.5}
             value={principal}
             onChange={(e) => setPrincipal(Math.min(cap, Number(e.target.value)))}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2"
+            className="field-input"
           />
         </label>
 
-        <label className="text-sm">
+        <label className="field-label">
           Term
           <select
             value={termDays}
             onChange={(e) => setTermDays(Number(e.target.value))}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2"
+            className="field-input"
           >
             <option value={14}>2 weeks</option>
             <option value={30}>1 month</option>
@@ -90,17 +90,13 @@ function NewFeeLoanInner() {
           </select>
         </label>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 text-sm">
-          <p>Fee ({preview.feeRatePct}%): <strong>${preview.feeUsd}</strong> → deposited to your savings</p>
+        <div className="card border-orange-200 bg-orange-50/60 p-4 text-sm text-stone-700">
+          <p>Fee ({preview.feeRatePct}%): <strong className="text-stone-900">${preview.feeUsd}</strong>, deposited to your savings</p>
           <p className="mt-1">Total to repay: ${preview.totalRepayUsd}</p>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting || principal <= 0}
-          className="rounded-md bg-teal-700 text-white px-4 py-2 font-medium hover:bg-teal-800 disabled:opacity-60"
-        >
-          {submitting ? "Requesting…" : "Simulate approval & request"}
+        <button type="submit" disabled={submitting || principal <= 0} className="btn-primary">
+          {submitting ? "Requesting…" : "Simulate approval and request"}
         </button>
       </form>
     </div>
